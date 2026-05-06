@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wywiad Diagnostyczny — Michael Kazara Advisory</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --silver: #c8c8c8;
+    --silver-dark: #777;
+    --border: #222;
+    --card: #111;
+    --card-hover: #161616;
+    --active-border: #888;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  .hdr {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--black);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; }
+  .logo small { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 4px; color: var(--silver-dark); margin-top: 1px; }
+  .hdr-right { display: flex; align-items: center; gap: 12px; }
+  .step-counter { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 2px; color: var(--silver-dark); }
+  .pbar { width: 100px; height: 2px; background: var(--border); }
+  .pfill { height: 100%; background: var(--silver); transition: width .4s; width: 0; }
+
+  .scr { display: none; }
+  .scr.on { display: block; animation: fi .25s ease; }
+  @keyframes fi { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  .intro { min-height: calc(100vh - 54px); display: flex; flex-direction: column; justify-content: center; padding: 48px 28px; max-width: 660px; margin: 0 auto; }
+  .tag { font-family: 'Barlow Condensed',sans-serif; font-size: 11px; letter-spacing: 5px; color: var(--silver-dark); margin-bottom: 20px; }
+  .big-title { font-family: 'Bebas Neue',sans-serif; font-size: clamp(52px,9vw,80px); line-height: .92; letter-spacing: 2px; margin-bottom: 24px; }
+  .big-title em { color: var(--silver-dark); font-style: normal; }
+  .intro-desc { font-size: 15px; font-weight: 300; line-height: 1.7; color: var(--silver); margin-bottom: 44px; max-width: 460px; }
+
+  .choice-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .choice-btn { padding: 28px 20px; background: var(--card); border: 1px solid var(--border); color: var(--white); cursor: pointer; text-align: left; transition: all .15s; font-family: inherit; }
+  .choice-btn:active { opacity: .8; }
+  .choice-btn .cb-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+  .choice-btn .cb-main { font-family: 'Bebas Neue',sans-serif; font-size: 22px; letter-spacing: 1px; display: block; margin-bottom: 6px; }
+  .choice-btn .cb-sub { font-size: 12px; color: var(--silver-dark); line-height: 1.5; display: block; }
+  .choice-btn.sel { border-color: var(--active-border); background: var(--card-hover); }
+
+  .fw { max-width: 700px; margin: 0 auto; padding: 32px 24px 110px; }
+
+  .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .sec-num { font-family: 'Barlow Condensed',sans-serif; font-size: 11px; letter-spacing: 3px; color: var(--silver-dark); min-width: 20px; }
+  .sec-title { font-family: 'Bebas Neue',sans-serif; font-size: 26px; letter-spacing: 2px; }
+  .sec-line { flex: 1; height: 1px; background: var(--border); }
+
+  .vbadge { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); padding: 8px 16px; margin-bottom: 28px; font-family: 'Barlow Condensed',sans-serif; font-size: 12px; letter-spacing: 3px; color: var(--silver-dark); }
+  .vbadge b { color: var(--white); }
+
+  .q { margin-bottom: 22px; }
+  .q-label { display: block; font-family: 'Barlow Condensed',sans-serif; font-size: 11px; letter-spacing: 3px; color: var(--silver-dark); text-transform: uppercase; margin-bottom: 10px; }
+  .q-hint { font-size: 12px; color: var(--silver-dark); line-height: 1.6; margin-bottom: 10px; font-style: italic; }
+
+  input[type=text], input[type=tel], input[type=email], input[type=number], textarea, select {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    color: var(--white); font-family: 'Barlow',sans-serif; font-size: 16px;
+    padding: 15px 16px; outline: none; border-radius: 0; appearance: none;
+    transition: border-color .2s; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus { border-color: var(--active-border); }
+  textarea { min-height: 72px; resize: vertical; }
+
+  .q-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .tgl-wrap { display: flex; gap: 2px; flex-wrap: wrap; }
+  .tgl { flex: 1; min-width: 80px; padding: 13px 10px; text-align: center; background: var(--card); border: 1px solid var(--border); color: var(--silver-dark); font-family: 'Barlow Condensed',sans-serif; font-size: 13px; letter-spacing: 2px; cursor: pointer; transition: all .15s; user-select: none; }
+  .tgl.sel { border-color: var(--active-border); color: var(--white); background: #1a1a1a; }
+  .tgl:active { opacity: .8; }
+
+  .dot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 4px; }
+  .dot-item { display: flex; align-items: flex-start; gap: 12px; background: var(--card); border: 1px solid var(--border); padding: 13px 14px; cursor: pointer; transition: all .15s; user-select: none; }
+  .dot-item:active { opacity: .75; }
+  .dot-item.sel { border-color: var(--active-border); background: #161616; }
+  .chk { width: 18px; height: 18px; min-width: 18px; border: 1.5px solid var(--silver-dark); display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all .15s; }
+  .dot-item.sel .chk { background: var(--white); border-color: var(--white); }
+  .chk-m { width: 5px; height: 9px; border-right: 2px solid var(--black); border-bottom: 2px solid var(--black); transform: rotate(45deg) translateY(-1px); display: none; }
+  .dot-item.sel .chk-m { display: block; }
+  .dot-lbl { font-size: 13px; line-height: 1.4; color: var(--silver); }
+  .dot-item.sel .dot-lbl { color: var(--white); }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 26px 0; }
+
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--black); border-top: 1px solid var(--border); padding: 14px 24px; display: none; gap: 10px; z-index: 100; }
+  .nav.on { display: flex; }
+  .nbtn { flex: 1; padding: 17px; border: 1px solid var(--border); font-family: 'Barlow Condensed',sans-serif; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .nbtn-p { background: transparent; color: var(--silver-dark); }
+  .nbtn-n { background: var(--white); color: var(--black); border-color: var(--white); }
+  .nbtn:active { opacity: .85; }
+
+  .sum-wrap { max-width: 700px; margin: 0 auto; padding: 32px 24px 120px; }
+  .sum-title { font-family: 'Bebas Neue',sans-serif; font-size: 44px; letter-spacing: 2px; margin-bottom: 6px; }
+  .sum-sub { font-size: 13px; color: var(--silver-dark); margin-bottom: 32px; }
+  .sum-card { background: var(--card); border: 1px solid var(--border); padding: 22px; margin-bottom: 14px; }
+  .sum-ct { font-family: 'Barlow Condensed',sans-serif; font-size: 10px; letter-spacing: 4px; color: var(--silver-dark); text-transform: uppercase; margin-bottom: 14px; }
+  .sum-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; gap: 16px; }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-l { color: var(--silver-dark); white-space: nowrap; }
+  .sum-v { color: var(--white); text-align: right; font-weight: 500; }
+  .sum-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sum-tag { background: #161616; border: 1px solid var(--border); padding: 5px 12px; font-size: 12px; font-family: 'Barlow Condensed',sans-serif; letter-spacing: 1px; color: var(--silver); }
+  .sum-tag.hi { border-color: var(--active-border); color: var(--white); }
+
+  .btn-copy { width: 100%; padding: 19px; background: var(--white); color: var(--black); font-family: 'Barlow Condensed',sans-serif; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; border: none; cursor: pointer; margin-top: 20px; }
+  .btn-copy:active { opacity: .85; }
+  .btn-reset { width: 100%; padding: 15px; background: transparent; color: var(--silver-dark); font-family: 'Barlow Condensed',sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; border: 1px solid var(--border); cursor: pointer; margin-top: 8px; }
+  .copy-ok { text-align: center; font-family: 'Barlow Condensed',sans-serif; font-size: 12px; letter-spacing: 2px; color: var(--silver-dark); margin-top: 10px; min-height: 18px; transition: opacity .3s; }
+
+  @media (max-width: 480px) {
+    .dot-grid { grid-template-columns: 1fr; }
+    .q-row { grid-template-columns: 1fr; }
+    .choice-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">Michael Kazara <small>Advisory</small></div>
+  <div class="hdr-right">
+    <span class="step-counter" id="stepLbl"></span>
+    <div class="pbar"><div class="pfill" id="pfill"></div></div>
+  </div>
+</header>
+
+<!-- INTRO -->
+<div class="scr on" id="s0">
+  <div class="intro">
+    <p class="tag">Wywiad diagnostyczny · Doradcy365</p>
+    <h1 class="big-title">Diagnoza<br><em>potrzeb</em><br>klienta</h1>
+    <p class="intro-desc">Szybki wywiad przed złożeniem wniosku. Dwie ścieżki — istniejąca firma lub nowa działalność. Ok. 10 minut.</p>
+    <p style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:4px;color:var(--silver-dark);margin-bottom:14px;">PIERWSZE PYTANIE</p>
+    <p style="font-size:16px;font-weight:500;margin-bottom:20px;">Czy posiada Pan/Pani już działalność gospodarczą?</p>
+    <div class="choice-wrap">
+      <button class="choice-btn" onclick="chooseVariant('B',this)">
+        <span class="cb-icon">🏢</span>
+        <span class="cb-main">Tak, mam firmę</span>
+        <span class="cb-sub">Istniejąca działalność gospodarcza</span>
+      </button>
+      <button class="choice-btn" onclick="chooseVariant('A',this)">
+        <span class="cb-icon">🚀</span>
+        <span class="cb-main">Nie, dopiero planuję</span>
+        <span class="cb-sub">Chcę założyć działalność</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- WARIANT A -->
+<div class="scr" id="sA">
+  <div class="fw">
+    <div class="vbadge">ŚCIEŻKA <b>A</b> — NOWA DZIAŁALNOŚĆ</div>
+
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Dane kontaktowe</h2><div class="sec-line"></div></div>
+    <div class="q"><label class="q-label">Imię i nazwisko</label><input type="text" id="aA_osoba" autocomplete="name" placeholder="Jan Kowalski"></div>
+    <div class="q-row">
+      <div class="q"><label class="q-label">Telefon</label><input type="tel" id="aA_tel" inputmode="tel" placeholder="+48 000 000 000"></div>
+      <div class="q"><label class="q-label">E-mail</label><input type="email" id="aA_email" inputmode="email" placeholder="jan@mail.pl"></div>
+    </div>
+
+    <hr>
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Działalność</h2><div class="sec-line"></div></div>
+
+    <div class="q"><label class="q-label">1. Branża planowanej działalności</label><input type="text" id="aA_branza" placeholder="np. usługi beauty, gastronomia, IT..."></div>
+
+    <div class="q">
+      <label class="q-label">4. Teren prowadzenia działalności</label>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aA_teren','Miejski')">Miejski</div>
+        <div class="tgl" onclick="tog(this,'aA_teren','Wiejski')">Wiejski</div>
+        <div class="tgl" onclick="tog(this,'aA_teren','Mała miejscowość &lt;5 tys.')">Mała miejscowość</div>
+      </div>
+      <input type="hidden" id="aA_teren">
+    </div>
+
+    <div class="q-row">
+      <div class="q"><label class="q-label">5. Województwo</label><input type="text" id="aA_woj" placeholder="np. lubelskie"></div>
+      <div class="q"><label class="q-label">Gmina / miasto</label><input type="text" id="aA_gmina" placeholder="np. Lublin"></div>
+    </div>
+
+    <div class="q">
+      <label class="q-label">6. Obecny status zawodowy</label>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aA_status','Bezrobotny/a')">Bezrobotny/a</div>
+        <div class="tgl" onclick="tog(this,'aA_status','Pracownik etatowy')">Pracownik etatowy</div>
+        <div class="tgl" onclick="tog(this,'aA_status','Student/uczeń')">Student/uczeń</div>
+        <div class="tgl" onclick="tog(this,'aA_status','Inne')">Inne</div>
+      </div>
+      <input type="hidden" id="aA_status">
+    </div>
+
+    <div class="q">
+      <label class="q-label">7. Planuje Pan/Pani rezygnację z etatu?</label>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aA_etat','Tak')">Tak</div>
+        <div class="tgl" onclick="tog(this,'aA_etat','Nie')">Nie</div>
+        <div class="tgl" onclick="tog(this,'aA_etat','Nie dotyczy')">Nie dotyczy</div>
+      </div>
+      <input type="hidden" id="aA_etat">
+    </div>
+
+    <div class="q">
+      <label class="q-label">8. Udokumentowane kwalifikacje w planowanej branży?</label>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aA_kwal','Tak')">Tak</div>
+        <div class="tgl" onclick="tog(this,'aA_kwal','Nie')">Nie</div>
+        <div class="tgl" onclick="tog(this,'aA_kwal','Częściowo')">Częściowo</div>
+      </div>
+      <input type="hidden" id="aA_kwal">
+    </div>
+
+    <div class="q">
+      <label class="q-label">9. Przedział wiekowy</label>
+      <p class="q-hint">Programy specjalne: do 29 lat, młodzi rolnicy do 40 lat, seniorzy 55+</p>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aA_wiek','do 29 lat')">do 29 lat</div>
+        <div class="tgl" onclick="tog(this,'aA_wiek','30–39 lat')">30–39</div>
+        <div class="tgl" onclick="tog(this,'aA_wiek','40–54 lata')">40–54</div>
+        <div class="tgl" onclick="tog(this,'aA_wiek','55+')">55+</div>
+      </div>
+      <input type="hidden" id="aA_wiek">
+    </div>
+
+    <div class="q">
+      <label class="q-label">10. Kiedykolwiek korzystał/a Pan/Pani z dofinansowania?</label>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aA_dotHist','Nie')">Nie</div>
+        <div class="tgl" onclick="tog(this,'aA_dotHist','Tak')">Tak</div>
+      </div>
+      <input type="hidden" id="aA_dotHist">
+      <div id="aA_dotHistWrap" style="display:none;margin-top:8px;">
+        <input type="text" id="aA_dotHistDesc" placeholder="Kiedy i z jakiego źródła? (np. UP 2019, FEL 2022)">
+      </div>
+    </div>
+
+    <hr>
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Obszary dotacji</h2><div class="sec-line"></div></div>
+    <p style="font-size:13px;color:var(--silver-dark);margin-bottom:18px;line-height:1.6;">Pytanie 2 — co chcieliby Państwo dofinansować:</p>
+    <div class="dot-grid" id="dotA-grid"></div>
+    <div class="q" style="margin-top:14px;"><label class="q-label">m. Inne (opisz)</label><input type="text" id="aA_dotInne" placeholder="np. wyposażenie salonu, remont lokalu..."></div>
+
+    <hr>
+    <div class="q"><label class="q-label">3. Szacowana kwota poszukiwanego dofinansowania</label><input type="text" id="aA_kwota" placeholder="np. 50 000 zł, 150 000 zł" inputmode="decimal"></div>
+  </div>
+</div>
+
+<!-- WARIANT B -->
+<div class="scr" id="sB">
+  <div class="fw">
+    <div class="vbadge">ŚCIEŻKA <b>B</b> — ISTNIEJĄCA FIRMA</div>
+
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Dane firmy</h2><div class="sec-line"></div></div>
+    <div class="q"><label class="q-label">Nazwa firmy / instytucji</label><input type="text" id="aB_nazwa" autocomplete="organization" placeholder="np. Salon Urody Kowalska Sp. z o.o."></div>
+    <div class="q-row">
+      <div class="q"><label class="q-label">NIP (pyt. 14)</label><input type="text" id="aB_nip" placeholder="000-000-00-00" inputmode="numeric"></div>
+      <div class="q"><label class="q-label">Liczba pracowników (pyt. 9)</label><input type="text" id="aB_prac" placeholder="np. 5, 12–20, 50+" inputmode="numeric"></div>
+    </div>
+    <div class="q"><label class="q-label">Osoba kontaktowa</label><input type="text" id="aB_osoba" autocomplete="name" placeholder="Imię i nazwisko, stanowisko"></div>
+    <div class="q-row">
+      <div class="q"><label class="q-label">Telefon</label><input type="tel" id="aB_tel" inputmode="tel" placeholder="+48 000 000 000"></div>
+      <div class="q"><label class="q-label">E-mail</label><input type="email" id="aB_email" inputmode="email" placeholder="kontakt@firma.pl"></div>
+    </div>
+
+    <hr>
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">O firmie</h2><div class="sec-line"></div></div>
+
+    <div class="q-row">
+      <div class="q"><label class="q-label">1. Branża</label><input type="text" id="aB_branza" placeholder="np. usługi beauty, produkcja..."></div>
+      <div class="q"><label class="q-label">2. Działalność od</label><input type="text" id="aB_od" placeholder="np. 2015, od 3 lat"></div>
+    </div>
+
+    <div class="q">
+      <label class="q-label">3. Teren prowadzenia działalności</label>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aB_teren','Miejski')">Miejski</div>
+        <div class="tgl" onclick="tog(this,'aB_teren','Wiejski')">Wiejski</div>
+        <div class="tgl" onclick="tog(this,'aB_teren','Mała miejscowość &lt;5 tys.')">Mała miejscowość</div>
+      </div>
+      <input type="hidden" id="aB_teren">
+    </div>
+
+    <div class="q-row">
+      <div class="q"><label class="q-label">4. Województwo</label><input type="text" id="aB_woj" placeholder="np. lubelskie"></div>
+      <div class="q"><label class="q-label">Gmina / miasto</label><input type="text" id="aB_gmina" placeholder="np. Lublin"></div>
+    </div>
+
+    <hr>
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Obszary dotacji</h2><div class="sec-line"></div></div>
+    <p style="font-size:13px;color:var(--silver-dark);margin-bottom:18px;line-height:1.6;">Pytanie 5 — co firma chce dofinansować:</p>
+    <div class="dot-grid" id="dotB-grid"></div>
+    <div class="q" style="margin-top:14px;"><label class="q-label">r. Inne (opisz)</label><input type="text" id="aB_dotInne" placeholder="np. wyposażenie gabinetu, remont lokalu..."></div>
+
+    <hr>
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Szczegóły projektu</h2><div class="sec-line"></div></div>
+
+    <div class="q"><label class="q-label">6. Innowacyjność / wyjątkowość projektu</label><textarea id="aB_innow" placeholder="Krótki opis — co wyróżnia projekt lub działalność..."></textarea></div>
+    <div class="q"><label class="q-label">7. Szacunkowa wartość planowanej inwestycji</label><input type="text" id="aB_kwota" placeholder="np. 150 000 zł, 500 000 zł" inputmode="decimal"></div>
+
+    <div class="q">
+      <label class="q-label">8. Firma korzystała już z dofinansowań?</label>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aB_dotHist','Nie')">Nie</div>
+        <div class="tgl" onclick="tog(this,'aB_dotHist','Tak')">Tak</div>
+      </div>
+      <input type="hidden" id="aB_dotHist">
+      <div id="aB_dotHistWrap" style="display:none;margin-top:8px;">
+        <input type="text" id="aB_dotHistDesc" placeholder="Szacunkowa łączna kwota i źródło (np. FEL, POIR, RPO)">
+      </div>
+    </div>
+
+    <div class="q">
+      <label class="q-label">10. Firma prowadziła formalne prace B+R?</label>
+      <p class="q-hint">Dokumentacja, testy, współpraca z uczelnią — nawet bez dotacji</p>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aB_br','Nie')">Nie</div>
+        <div class="tgl" onclick="tog(this,'aB_br','Tak')">Tak</div>
+        <div class="tgl" onclick="tog(this,'aB_br','Nie wiem')">Nie wiem</div>
+      </div>
+      <input type="hidden" id="aB_br">
+    </div>
+
+    <div class="q">
+      <label class="q-label">11. Poziom gotowości technologii (TRL)</label>
+      <p class="q-hint">Opisowo: pomysł / prototyp / testowane / wdrożone</p>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aB_trl','Pomysł (TRL 1–3)')">Pomysł</div>
+        <div class="tgl" onclick="tog(this,'aB_trl','Prototyp (TRL 4–6)')">Prototyp</div>
+        <div class="tgl" onclick="tog(this,'aB_trl','Testowane (TRL 7–8)')">Testowane</div>
+        <div class="tgl" onclick="tog(this,'aB_trl','Wdrożone (TRL 9)')">Wdrożone</div>
+        <div class="tgl" onclick="tog(this,'aB_trl','Nie dotyczy')">Nie dotyczy</div>
+      </div>
+      <input type="hidden" id="aB_trl">
+    </div>
+
+    <div class="q">
+      <label class="q-label">12. Zdolność do prefinansowania projektu</label>
+      <p class="q-hint">Czy firma prefinansuje całą kwotę + VAT z własnych środków, kredytu lub leasingu?</p>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aB_prefin','Tak')">Tak</div>
+        <div class="tgl" onclick="tog(this,'aB_prefin','Częściowo')">Częściowo</div>
+        <div class="tgl" onclick="tog(this,'aB_prefin','Nie')">Nie</div>
+        <div class="tgl" onclick="tog(this,'aB_prefin','Nie wiem')">Nie wiem</div>
+      </div>
+      <input type="hidden" id="aB_prefin">
+    </div>
+
+    <div class="q">
+      <label class="q-label">13. Projekt może być etapowany?</label>
+      <p class="q-hint">Np. B+R → prototyp → wdrożenie</p>
+      <div class="tgl-wrap">
+        <div class="tgl" onclick="tog(this,'aB_etap','Tak')">Tak</div>
+        <div class="tgl" onclick="tog(this,'aB_etap','Nie')">Nie</div>
+        <div class="tgl" onclick="tog(this,'aB_etap','Nie wiem')">Nie wiem</div>
+      </div>
+      <input type="hidden" id="aB_etap">
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="scr" id="sSummary">
+  <div class="sum-wrap">
+    <p style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:5px;color:var(--silver-dark);margin-bottom:14px;">WYWIAD ZAKOŃCZONY</p>
+    <h2 class="sum-title">Brief</h2>
+    <p class="sum-sub" id="sum-date"></p>
+    <div class="sum-card"><div class="sum-ct" id="sum-variant-label">Klient</div><div id="sum-client"></div></div>
+    <div class="sum-card" id="sum-dot-card"><div class="sum-ct">Obszary dotacji</div><div class="sum-tags" id="sum-dot-tags"></div></div>
+    <div class="sum-card" id="sum-details-card"><div class="sum-ct">Szczegóły projektu</div><div id="sum-details"></div></div>
+    <button class="btn-copy" onclick="doCopy()">Kopiuj brief do schowka</button>
+    <div class="copy-ok" id="copyOk"></div>
+    <button class="btn-reset" onclick="doReset()">Nowy klient — reset formularza</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav" id="nav">
+  <button class="nbtn nbtn-p" id="btnPrev" onclick="goBack()">← Wstecz</button>
+  <button class="nbtn nbtn-n" id="btnNext" onclick="goNext()">Dalej →</button>
+</div>
+
+<script>
+let variant = null;
+let step = 0;
+
+const DOT_A = [
+  'a) Sprzęty, maszyny i urządzenia',
+  'b) Innowacje, prace B+R, prototypy',
+  'c) Pojazdy osobowe i dostawcze',
+  'd) Remonty, dostosowanie budynków',
+  'e) Oprogramowanie (CRM, ERP, www)',
+  'f) Sprzęt IT',
+  'g) Towary i materiały',
+  'h) Patenty i własność przemysłowa',
+  'i) Szkolenia dla właściciela i pracowników',
+  'j) Doradztwo (strategia, RODO, AML, prawo)',
+  'k) Marketing i kampanie e-marketingowe',
+  'l) Nowe miejsca pracy',
+  'ł) Ochrona zabytków'
+];
+
+const DOT_B = [
+  'a) Maszyny, urządzenia, robotyzacja',
+  'b) Innowacje, prace B+R, prototypy',
+  'c) Pojazdy (w tym elektryczne)',
+  'd) Remonty i budowa budynków',
+  'e) Oprogramowanie (CRM, ERP, www)',
+  'f) Sprzęt IT',
+  'g) OZE (fotowoltaika, pompy ciepła)',
+  'h) Gospodarka obiegu zamkniętego',
+  'i) Towary i materiały',
+  'j) Patenty i własność przemysłowa',
+  'k) Szkolenia dla właściciela i pracowników',
+  'l) Doradztwo (strategia, ISO, RODO, sprzedaż)',
+  'ł) Marketing i kampanie e-marketingowe',
+  'm) Targi i misje zagraniczne',
+  'n) Pomoc przy trudnościach finansowych',
+  'o) Nowe miejsca pracy',
+  'p) Ochrona zabytków'
+];
+
+let selA = new Set();
+let selB = new Set();
+
+function buildGrid(id, items, selSet) {
+  const g = document.getElementById(id);
+  g.innerHTML = '';
+  items.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'dot-item' + (selSet.has(i) ? ' sel' : '');
+    el.innerHTML = `<div class="chk"><div class="chk-m"></div></div><span class="dot-lbl">${d}</span>`;
+    el.onclick = () => {
+      selSet.has(i) ? selSet.delete(i) : selSet.add(i);
+      el.classList.toggle('sel');
+    };
+    g.appendChild(el);
+  });
+}
+
+function tog(btn, hiddenId, val) {
+  btn.parentElement.querySelectorAll('.tgl').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById(hiddenId).value = val;
+  if (hiddenId === 'aA_dotHist') document.getElementById('aA_dotHistWrap').style.display = val === 'Tak' ? 'block' : 'none';
+  if (hiddenId === 'aB_dotHist') document.getElementById('aB_dotHistWrap').style.display = val === 'Tak' ? 'block' : 'none';
+}
+
+function chooseVariant(v, btn) {
+  variant = v;
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  setTimeout(() => {
+    show('s' + v);
+    step = 1; updateNav(); updateProg(); window.scrollTo(0, 0);
+  }, 150);
+}
+
+function show(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+function updateNav() {
+  const nav = document.getElementById('nav');
+  if (step === 0) { nav.classList.remove('on'); return; }
+  nav.classList.add('on');
+  document.getElementById('btnPrev').style.visibility = step >= 1 ? 'visible' : 'hidden';
+  document.getElementById('btnNext').textContent = step === 1 ? 'Zakończ →' : 'Dalej →';
+  document.getElementById('stepLbl').textContent = step + ' / 2';
+}
+
+function updateProg() {
+  const pct = [0, 50, 100][step] || 0;
+  document.getElementById('pfill').style.width = pct + '%';
+}
+
+function goNext() {
+  if (step === 1) { buildSummary(); show('sSummary'); step = 2; updateNav(); updateProg(); window.scrollTo(0, 0); }
+}
+
+function goBack() {
+  if (step === 2) { show('s' + variant); step = 1; }
+  else if (step === 1) { show('s0'); step = 0; }
+  updateNav(); updateProg(); window.scrollTo(0, 0);
+}
+
+function v(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function buildSummary() {
+  const now = new Date();
+  document.getElementById('sum-date').textContent =
+    now.toLocaleDateString('pl-PL', { day: '2-digit', month: 'long', year: 'numeric' }) +
+    ' · Ścieżka ' + variant + (variant === 'A' ? ' — nowa działalność' : ' — istniejąca firma');
+
+  document.getElementById('sum-variant-label').textContent = variant === 'A' ? 'Osoba zainteresowana' : 'Firma';
+
+  const rows = variant === 'A' ? [
+    ['Imię i nazwisko', v('aA_osoba')], ['Telefon', v('aA_tel')], ['E-mail', v('aA_email')],
+    ['Branża', v('aA_branza')], ['Teren', v('aA_teren')], ['Województwo', v('aA_woj')],
+    ['Gmina/miasto', v('aA_gmina')], ['Status zawodowy', v('aA_status')],
+    ['Rezygnacja z etatu', v('aA_etat')], ['Kwalifikacje', v('aA_kwal')],
+    ['Wiek', v('aA_wiek')],
+    ['Dotacje w przeszłości', v('aA_dotHist') === 'Tak' ? 'Tak — ' + (v('aA_dotHistDesc') || '—') : v('aA_dotHist')],
+    ['Szukana kwota', v('aA_kwota')]
+  ] : [
+    ['Nazwa firmy', v('aB_nazwa')], ['NIP', v('aB_nip')], ['Kontakt', v('aB_osoba')],
+    ['Telefon', v('aB_tel')], ['E-mail', v('aB_email')], ['Branża', v('aB_branza')],
+    ['Działalność od', v('aB_od')], ['Teren', v('aB_teren')], ['Województwo', v('aB_woj')],
+    ['Gmina/miasto', v('aB_gmina')], ['Pracownicy', v('aB_prac')],
+    ['Dotacje w przeszłości', v('aB_dotHist') === 'Tak' ? 'Tak — ' + (v('aB_dotHistDesc') || '—') : v('aB_dotHist')],
+    ['Wartość inwestycji', v('aB_kwota')], ['Prace B+R', v('aB_br')],
+    ['Poziom TRL', v('aB_trl')], ['Zdolność prefinansowania', v('aB_prefin')],
+    ['Projekt etapowany', v('aB_etap')]
+  ];
+
+  document.getElementById('sum-client').innerHTML = rows
+    .filter(r => r[1])
+    .map(r => `<div class="sum-row"><span class="sum-l">${r[0]}</span><span class="sum-v">${r[1]}</span></div>`)
+    .join('');
+
+  const sel = variant === 'A' ? selA : selB;
+  const dots = variant === 'A' ? DOT_A : DOT_B;
+  const inne = variant === 'A' ? v('aA_dotInne') : v('aB_dotInne');
+  const dotCard = document.getElementById('sum-dot-card');
+  const dotTags = document.getElementById('sum-dot-tags');
+  if (sel.size > 0 || inne) {
+    let html = [...sel].map(i => `<span class="sum-tag hi">${dots[i]}</span>`).join('');
+    if (inne) html += `<span class="sum-tag">Inne: ${inne}</span>`;
+    dotTags.innerHTML = html;
+    dotCard.style.display = '';
+  } else { dotCard.style.display = 'none'; }
+
+  const detCard = document.getElementById('sum-details-card');
+  const detEl = document.getElementById('sum-details');
+  if (variant === 'B' && v('aB_innow')) {
+    detEl.innerHTML = `<div style="font-size:13px;color:var(--silver);line-height:1.7;">${v('aB_innow')}</div>`;
+    detCard.style.display = '';
+  } else { detCard.style.display = 'none'; }
+}
+
+function doCopy() {
+  const now = new Date().toLocaleDateString('pl-PL');
+  let t = `BRIEF DIAGNOSTYCZNY — MICHAEL KAZARA ADVISORY\nData: ${now}\nŚcieżka: ${variant === 'A' ? 'A — Nowa działalność' : 'B — Istniejąca firma'}\n\n`;
+
+  if (variant === 'A') {
+    t += `=== DANE ===\n`;
+    [['Imię i nazwisko','aA_osoba'],['Tel','aA_tel'],['Email','aA_email'],
+     ['Branża','aA_branza'],['Teren','aA_teren'],['Woj.','aA_woj'],['Gmina','aA_gmina'],
+     ['Status','aA_status'],['Etat','aA_etat'],['Kwalifikacje','aA_kwal'],
+     ['Wiek','aA_wiek'],['Szukana kwota','aA_kwota']].forEach(([l,id]) => { const val = v(id); if(val) t += `${l}: ${val}\n`; });
+    if (v('aA_dotHist')==='Tak') t += `Dotacje hist.: Tak — ${v('aA_dotHistDesc')||'—'}\n`;
+    if (selA.size > 0) { t += `\n=== OBSZARY DOTACJI ===\n`; [...selA].forEach(i => t += `• ${DOT_A[i]}\n`); }
+    if (v('aA_dotInne')) t += `Inne: ${v('aA_dotInne')}\n`;
+  } else {
+    t += `=== DANE FIRMY ===\n`;
+    [['Firma','aB_nazwa'],['NIP','aB_nip'],['Kontakt','aB_osoba'],
+     ['Tel','aB_tel'],['Email','aB_email'],['Branża','aB_branza'],
+     ['Od','aB_od'],['Teren','aB_teren'],['Woj.','aB_woj'],
+     ['Gmina','aB_gmina'],['Pracownicy','aB_prac']].forEach(([l,id]) => { const val = v(id); if(val) t += `${l}: ${val}\n`; });
+    if (v('aB_dotHist')==='Tak') t += `Dotacje hist.: Tak — ${v('aB_dotHistDesc')||'—'}\n`;
+    if (selB.size > 0) { t += `\n=== OBSZARY DOTACJI ===\n`; [...selB].forEach(i => t += `• ${DOT_B[i]}\n`); }
+    if (v('aB_dotInne')) t += `Inne: ${v('aB_dotInne')}\n`;
+    t += `\n=== PROJEKT ===\n`;
+    [['Wartość','aB_kwota'],['B+R','aB_br'],['TRL','aB_trl'],
+     ['Prefinansowanie','aB_prefin'],['Etapowanie','aB_etap']].forEach(([l,id]) => { const val = v(id); if(val) t += `${l}: ${val}\n`; });
+    if (v('aB_innow')) t += `Innowacyjność: ${v('aB_innow')}\n`;
+  }
+  t += `\n---\nMichael Kazara Advisory · +48 603 594 343 · info@michaelkazara.pl`;
+
+  navigator.clipboard.writeText(t).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  });
+  const ok = document.getElementById('copyOk');
+  ok.textContent = '✓ Skopiowano do schowka';
+  ok.style.opacity = '1';
+  setTimeout(() => { ok.style.opacity = '0'; }, 3000);
+}
+
+function doReset() {
+  if (!confirm('Zresetować formularz? Wszystkie dane zostaną usunięte.')) return;
+  document.querySelectorAll('input,textarea').forEach(e => e.value = '');
+  document.querySelectorAll('.tgl,.choice-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.dot-item').forEach(b => b.classList.remove('sel'));
+  document.getElementById('aA_dotHistWrap').style.display = 'none';
+  document.getElementById('aB_dotHistWrap').style.display = 'none';
+  selA.clear(); selB.clear();
+  variant = null; step = 0;
+  show('s0'); updateNav(); updateProg(); window.scrollTo(0, 0);
+}
+
+buildGrid('dotA-grid', DOT_A, selA);
+buildGrid('dotB-grid', DOT_B, selB);
+updateNav();
+</script>
+</body>
+</html>
